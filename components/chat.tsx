@@ -63,6 +63,8 @@ export function Chat({
   const [showCreditCardAlert, setShowCreditCardAlert] = useState(false);
   const [currentModelId, setCurrentModelId] = useState(initialChatModel);
   const currentModelIdRef = useRef(currentModelId);
+  // 用于获取Messages组件的滚动函数
+  const scrollToMessageRef = useRef<((messageId: string) => void) | undefined>(undefined);
 
   useEffect(() => {
     currentModelIdRef.current = currentModelId;
@@ -173,6 +175,7 @@ export function Chat({
           setMessages={setMessages}
           status={status}
           votes={votes}
+          scrollToMessageRef={scrollToMessageRef}
         />
 
         <div className="sticky bottom-0 z-1 mx-auto flex w-full max-w-4xl gap-2 border-t-0 bg-background px-2 pb-3 md:px-4 md:pb-4">

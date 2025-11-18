@@ -49,7 +49,10 @@ export type ChatMessage = UIMessage<
   MessageMetadata,
   CustomUIDataTypes,
   ChatTools
->;
+> & {
+  // 消息引用字段
+  references?: string[];
+};
 
 export type Attachment = {
   name: string;

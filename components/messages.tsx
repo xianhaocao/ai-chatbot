@@ -2,7 +2,7 @@ import type { UseChatHelpers } from "@ai-sdk/react";
 import equal from "fast-deep-equal";
 import { AnimatePresence } from "framer-motion";
 import { ArrowDownIcon } from "lucide-react";
-import { memo, useEffect } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useMessages } from "@/hooks/use-messages";
 import type { Vote } from "@/lib/db/schema";
 import type { ChatMessage } from "@/lib/types";
@@ -21,6 +21,7 @@ type MessagesProps = {
   isReadonly: boolean;
   isArtifactVisible: boolean;
   selectedModelId: string;
+  scrollToMessageRef?: React.MutableRefObject<((messageId: string) => void) | undefined>;
 };
 
 function PureMessages({
@@ -32,6 +33,7 @@ function PureMessages({
   regenerate,
   isReadonly,
   selectedModelId,
+  scrollToMessageRef,
 }: MessagesProps) {
   const {
     containerRef: messagesContainerRef,
@@ -42,6 +44,23 @@ function PureMessages({
   } = useMessages({
     status,
   });
+
+  // 消息ref映射
+  const messageRefs = useRef<Map<string, HTMLElement>>(new Map());
+
+  // 滚动到指定消息
+  useEffect(() => {
+    if (scrollToMessageRef) {
+      const scrollToMessage = (messageId: string) => {
+        const messageEl = messageRefs.current.get(messageId);
+        if (messageEl) {
+          messageEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      };
+      // 将滚动函数传递给父组件
+      scrollToMessageRef.current = scrollToMessage;
+    }
+  }, [scrollToMessageRef]);
 
   useDataStream();
 
@@ -70,25 +89,40 @@ function PureMessages({
           {messages.length === 0 && <Greeting />}
 
           {messages.map((message, index) => (
-            <PreviewMessage
-              chatId={chatId}
-              isLoading={
-                status === "streaming" && messages.length - 1 === index
-              }
-              isReadonly={isReadonly}
+            <div
               key={message.id}
-              message={message}
-              regenerate={regenerate}
-              requiresScrollPadding={
-                hasSentMessage && index === messages.length - 1
-              }
-              setMessages={setMessages}
-              vote={
-                votes
-                  ? votes.find((vote) => vote.messageId === message.id)
-                  : undefined
-              }
-            />
+              ref={(el) => {
+                if (el) {
+                  messageRefs.current.set(message.id, el);
+                }
+              }}
+              className="message-item"
+            >
+              <PreviewMessage
+                chatId={chatId}
+                isLoading={
+                  status === "streaming" && messages.length - 1 === index
+                }
+                isReadonly={isReadonly}
+                message={message}
+                regenerate={regenerate}
+                requiresScrollPadding={
+                  hasSentMessage && index === messages.length - 1
+                }
+                setMessages={setMessages}
+                vote={
+                  votes
+                    ? votes.find((vote) => vote.messageId === message.id)
+                    : undefined
+                }
+                scrollToMessage={(messageId) => {
+                  const messageEl = messageRefs.current.get(messageId);
+                  if (messageEl) {
+                    messageEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }
+                }}
+              />
+            </div>
           ))}
 
           <AnimatePresence mode="wait">

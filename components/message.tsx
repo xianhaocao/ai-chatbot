@@ -25,24 +25,26 @@ import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
 import { Weather } from "./weather";
 
-const PurePreviewMessage = ({
-  chatId,
-  message,
-  vote,
-  isLoading,
-  setMessages,
-  regenerate,
-  isReadonly,
-  requiresScrollPadding,
-}: {
-  chatId: string;
-  message: ChatMessage;
-  vote: Vote | undefined;
-  isLoading: boolean;
-  setMessages: UseChatHelpers<ChatMessage>["setMessages"];
-  regenerate: UseChatHelpers<ChatMessage>["regenerate"];
-  isReadonly: boolean;
-  requiresScrollPadding: boolean;
+const PurePreviewMessage = ({ 
+  chatId, 
+  message, 
+  vote, 
+  isLoading, 
+  setMessages, 
+  regenerate, 
+  isReadonly, 
+  requiresScrollPadding, 
+  scrollToMessage, 
+}: { 
+  chatId: string; 
+  message: ChatMessage; 
+  vote: Vote | undefined; 
+  isLoading: boolean; 
+  setMessages: UseChatHelpers<ChatMessage>["setMessages"]; 
+  regenerate: UseChatHelpers<ChatMessage>["regenerate"]; 
+  isReadonly: boolean; 
+  requiresScrollPadding: boolean; 
+  scrollToMessage?: (messageId: string) => void; 
 }) => {
   const [mode, setMode] = useState<"view" | "edit">("view");
 
@@ -102,6 +104,22 @@ const PurePreviewMessage = ({
                   }}
                   key={attachment.url}
                 />
+              ))}
+            </div>
+          )}
+
+          {/* 渲染消息引用 */}
+          {message.references && message.references.length > 0 && (
+            <div className="mb-2 rounded-l-lg border-l-4 border-primary/20 bg-secondary/30 p-2 text-sm">
+              <p className="mb-1 text-muted-foreground">引用消息:</p>
+              {message.references.map((refId) => (
+                <div 
+                  key={refId} 
+                  className="cursor-pointer hover:text-primary"
+                  onClick={() => scrollToMessage?.(refId)}
+                >
+                  <span>#{refId.slice(0, 8)}...</span>
+                </div>
               ))}
             </div>
           )}
