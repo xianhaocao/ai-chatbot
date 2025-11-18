@@ -244,6 +244,8 @@ const ReadingLevelSelector = ({
   );
 };
 
+import { pluginRegistry } from "@/lib/plugins/registry";
+
 export const Tools = ({
   isToolbarVisible,
   selectedTool,
@@ -252,6 +254,7 @@ export const Tools = ({
   isAnimating,
   setIsToolbarVisible,
   tools,
+  messages,
 }: {
   isToolbarVisible: boolean;
   selectedTool: string | null;
@@ -260,8 +263,12 @@ export const Tools = ({
   isAnimating: boolean;
   setIsToolbarVisible: Dispatch<SetStateAction<boolean>>;
   tools: ArtifactToolbarItem[];
+  messages: ChatMessage[];
 }) => {
   const [primaryTool, ...secondaryTools] = tools;
+
+  // Get plugin toolbar items
+  const pluginToolbarItems = pluginRegistry.getToolbarItems();
 
   return (
     <motion.div
@@ -271,19 +278,34 @@ export const Tools = ({
       initial={{ opacity: 0, scale: 0.95 }}
     >
       <AnimatePresence>
-        {isToolbarVisible &&
-          secondaryTools.map((secondaryTool) => (
-            <Tool
-              description={secondaryTool.description}
-              icon={secondaryTool.icon}
-              isAnimating={isAnimating}
-              key={secondaryTool.description}
-              onClick={secondaryTool.onClick}
-              selectedTool={selectedTool}
-              sendMessage={sendMessage}
-              setSelectedTool={setSelectedTool}
-            />
-          ))}
+        {isToolbarVisible && (
+          <>              {secondaryTools.map((secondaryTool) => (
+                <Tool
+                  description={secondaryTool.description}
+                  icon={secondaryTool.icon}
+                  isAnimating={isAnimating}
+                  key={secondaryTool.description}
+                  onClick={secondaryTool.onClick}
+                  selectedTool={selectedTool}
+                  sendMessage={sendMessage}
+                  setSelectedTool={setSelectedTool}
+                />
+              ))}
+              {/* Render plugin toolbar items */}
+              {pluginToolbarItems.map((pluginItem) => (
+                <Tool
+                  description={pluginItem.name}
+                  icon={pluginItem.icon}
+                  isAnimating={isAnimating}
+                  key={pluginItem.id}
+                  onClick={() => pluginItem.onClick({ sendMessage, messages })}
+                  selectedTool={selectedTool}
+                  sendMessage={sendMessage}
+                  setSelectedTool={setSelectedTool}
+                />
+              ))}
+          </>
+        )}
       </AnimatePresence>
 
       <Tool
@@ -309,6 +331,7 @@ const PureToolbar = ({
   stop,
   setMessages,
   artifactKind,
+  messages,
 }: {
   isToolbarVisible: boolean;
   setIsToolbarVisible: Dispatch<SetStateAction<boolean>>;
@@ -317,6 +340,7 @@ const PureToolbar = ({
   stop: UseChatHelpers<ChatMessage>["stop"];
   setMessages: UseChatHelpers<ChatMessage>["setMessages"];
   artifactKind: ArtifactKind;
+  messages: ChatMessage[];
 }) => {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -454,6 +478,7 @@ const PureToolbar = ({
             setIsToolbarVisible={setIsToolbarVisible}
             setSelectedTool={setSelectedTool}
             tools={toolsByArtifactKind}
+            messages={messages}
           />
         )}
       </motion.div>

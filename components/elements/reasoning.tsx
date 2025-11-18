@@ -161,7 +161,7 @@ export const ReasoningContent = memo(
       )}
       {...props}
     >
-      <Response className="grid gap-2">{children}</Response>
+      <Response className="grid gap-2" isStreaming={false}>{children}</Response>
     </CollapsibleContent>
   )
 );
