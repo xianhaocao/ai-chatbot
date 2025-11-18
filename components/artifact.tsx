@@ -487,6 +487,7 @@ function PureArtifact({
                     setMessages={setMessages}
                     status={status}
                     stop={stop}
+                    messages={messages}
                   />
                 )}
               </AnimatePresence>
